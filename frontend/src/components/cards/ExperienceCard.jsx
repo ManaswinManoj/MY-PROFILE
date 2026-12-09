@@ -1,97 +1,63 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Calendar, Briefcase, ChevronRight } from 'lucide-react';
+import { MapPin, Calendar, ChevronRight, ArrowRight } from 'lucide-react';
+import usePortfolioStore from '@/store/portfolioStore';
+import { toDetail } from '@/data/portfolioData';
+import { pressable } from '@/components/common/Icon';
 
 export const ExperienceCard = ({ experience, index }) => {
+  const openDetail = usePortfolioStore((s) => s.openDetail);
+
   return (
     <motion.div
-      initial={{ opacity: 0, x: -20 }}
+      {...pressable(() => openDetail(toDetail('experience', experience)))}
+      aria-label={`${experience.title} at ${experience.company}: open details`}
+      initial={{ opacity: 0, x: -16 }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.4, delay: index * 0.1 }}
-      className={`relative flex-shrink-0 w-[340px] sm:w-[400px] lg:w-[450px] min-h-[320px] rounded-lg overflow-hidden cursor-pointer group`}
+      transition={{ duration: 0.35, delay: Math.min(index, 4) * 0.06 }}
+      className="relative flex-shrink-0 w-[310px] sm:w-[380px] lg:w-[420px] min-h-[300px] rounded-lg overflow-hidden cursor-pointer group
+        ring-2 ring-transparent hover:ring-foreground/30 focus-visible:ring-foreground focus:outline-none transition-all"
       style={{ scrollSnapAlign: 'start' }}
+      data-testid="experience-card"
     >
-      {/* Background Gradient */}
-      <div className={`absolute inset-0 bg-gradient-to-br ${experience.gradient} opacity-90`} />
-      
-      {/* Content */}
+      <div className={`absolute inset-0 bg-gradient-to-br ${experience.gradient}`} />
+      <div className="absolute inset-0 bg-black/25" />
+
       <div className="relative z-10 p-5 sm:p-6 h-full flex flex-col">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-            {/* Company Icon */}
-            <div className={`w-12 h-12 rounded-full ${experience.iconBg} flex items-center justify-center`}>
-              <Briefcase className="w-6 h-6 text-foreground" />
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded bg-black/40 text-white uppercase">{experience.type}</span>
+          <span className="flex items-center gap-1 text-white/70 text-xs"><Calendar className="w-3 h-3" />{experience.dateRange}</span>
+        </div>
+        <h3 className="text-white font-semibold text-base sm:text-lg leading-snug">{experience.title}</h3>
+        <p className="text-white/85 text-sm font-medium">{experience.company}</p>
+        <p className="text-white/60 text-xs flex items-center gap-1 mt-0.5 mb-4">
+          <MapPin className="w-3 h-3" />{experience.product}
+        </p>
+
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          {experience.metrics.slice(0, 3).map((m) => (
+            <div key={m.label} className="bg-black/30 rounded px-2 py-1.5">
+              <p className="text-white font-bold text-lg leading-none">{m.value}</p>
+              <p className="text-white/65 text-[10px] leading-tight mt-1">{m.label}</p>
             </div>
-            <div>
-              <h3 className="text-foreground font-semibold text-base sm:text-lg leading-tight">
-                {experience.title}
-              </h3>
-              <p className="text-foreground/80 text-sm font-medium">{experience.company}</p>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Meta Info */}
-        <div className="flex flex-wrap items-center gap-3 mb-4 text-foreground/70 text-xs sm:text-sm">
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3" />
-            {experience.location}
-          </span>
-          <span className="flex items-center gap-1">
-            <Calendar className="w-3 h-3" />
-            {experience.dateRange}
-          </span>
-        </div>
-
-        {/* Achievements */}
-        <ul className="space-y-2 flex-1 overflow-hidden">
-          {experience.achievements.slice(0, 3).map((achievement, idx) => (
-            <li key={idx} className="flex items-start gap-2 text-foreground/90 text-xs sm:text-sm">
-              <ChevronRight className="w-3 h-3 mt-0.5 flex-shrink-0 text-foreground/60" />
-              <span className="line-clamp-2">{achievement}</span>
+        <ul className="space-y-1.5 flex-1">
+          {experience.achievements.slice(0, 2).map((a) => (
+            <li key={a} className="flex items-start gap-1.5 text-white/85 text-xs sm:text-[13px] leading-snug">
+              <ChevronRight className="w-3 h-3 mt-0.5 shrink-0 text-white/50" />
+              <span className="line-clamp-2">{a}</span>
             </li>
           ))}
         </ul>
 
-        {/* Technologies */}
-        <div className="mt-4 pt-3 border-t border-foreground/20">
-          <div className="flex flex-wrap gap-1.5">
-            {experience.technologies.slice(0, 6).map((tech, idx) => (
-              <span
-                key={idx}
-                className="text-[10px] sm:text-xs px-2 py-1 bg-foreground/10 text-foreground/90 rounded-full"
-              >
-                {tech}
-              </span>
-            ))}
-            {experience.technologies.length > 6 && (
-              <span className="text-[10px] sm:text-xs px-2 py-1 bg-foreground/10 text-foreground/70 rounded-full">
-                +{experience.technologies.length - 6}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Metrics Preview */}
-        {experience.metrics && (
-          <div className="mt-3 flex items-center gap-3 text-foreground/80 text-xs">
-            {experience.metrics.slice(0, 2).map((metric, idx) => (
-              <span key={idx} className="flex items-center gap-1">
-                <span className="font-bold text-foreground">{metric.value}</span>
-                <span className="opacity-70">{metric.label}</span>
-              </span>
-            ))}
-          </div>
-        )}
+        <p className="mt-3 text-xs font-semibold text-white/80 flex items-center gap-1 group-hover:text-white">
+          {experience.achievements.length > 2 ? `See all ${experience.achievements.length} highlights` : 'See details'}
+          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+        </p>
       </div>
-
-      {/* Hover effect overlay */}
-      <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors duration-300" />
-      
-      {/* Timeline dot */}
-      <div className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full ${experience.iconBg} border-4 border-background`} />
     </motion.div>
   );
 };

@@ -79,7 +79,7 @@ export const ContentRow = ({ title, icon, children, className = '' }) => {
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex gap-2 sm:gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-8 lg:px-12 pb-4"
+          className="flex gap-2 sm:gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-8 lg:px-12 scroll-px-4 sm:scroll-px-8 lg:scroll-px-12 pt-2 pb-4"
           style={{ scrollSnapType: 'x proximity' }}
         >
           {children}

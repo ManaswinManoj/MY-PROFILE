@@ -1,73 +1,42 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Target, Users, Zap, Award } from 'lucide-react';
-
-const iconMap = {
-  Trophy: Trophy,
-  Target: Target,
-  Users: Users,
-  Zap: Zap,
-  Award: Award
-};
+import usePortfolioStore from '@/store/portfolioStore';
+import { toDetail } from '@/data/portfolioData';
+import { Icon, pressable } from '@/components/common/Icon';
 
 export const AchievementCard = ({ achievement, index }) => {
-  const IconComponent = iconMap[achievement.icon] || Trophy;
-  
+  const openDetail = usePortfolioStore((s) => s.openDetail);
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      {...pressable(() => openDetail(toDetail('achievement', achievement)))}
+      aria-label={`${achievement.title}: open details`}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.4, delay: index * 0.1 }}
-      whileHover={{ scale: 1.03 }}
-      className="relative flex-shrink-0 w-[320px] sm:w-[380px] lg:w-[420px] rounded-lg overflow-hidden cursor-pointer group"
+      transition={{ duration: 0.35, delay: Math.min(index, 4) * 0.06 }}
+      whileHover={{ scale: 1.02 }}
+      className="relative flex-shrink-0 w-[300px] sm:w-[360px] lg:w-[400px] rounded-lg overflow-hidden cursor-pointer group
+        ring-2 ring-transparent hover:ring-foreground/30 focus-visible:ring-foreground focus:outline-none transition-all"
       style={{ scrollSnapAlign: 'start' }}
+      data-testid="achievement-card"
     >
-      {/* Background Gradient */}
       <div className={`absolute inset-0 bg-gradient-to-br ${achievement.gradient}`} />
-      
-      {/* Content */}
+      <div className="absolute inset-0 bg-black/20" />
       <div className="relative z-10 p-5 sm:p-6">
-        {/* Badge */}
         <div className="flex items-start justify-between mb-3">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 ${achievement.badgeColor} text-foreground text-xs font-bold rounded uppercase tracking-wide`}>
-            {achievement.badge === 'WINNER' && '🏆'}
-            {achievement.badge === 'EXCELLENCE' && '🎯'}
-            {achievement.badge === 'IMPACT' && '💡'}
-            {achievement.badge === 'PERFORMANCE' && '⚡'}
-            {achievement.badge}
-          </span>
-          <IconComponent className="w-6 h-6 text-foreground/50" />
+          <span className="px-2.5 py-1 bg-black/40 text-white text-[11px] font-bold rounded tracking-wider">{achievement.badge}</span>
+          <Icon name={achievement.icon} className="w-7 h-7 text-white/60" />
         </div>
-
-        {/* Title */}
-        <h3 className="text-foreground font-bold text-lg sm:text-xl mb-1">
-          {achievement.title}
-        </h3>
-        <p className="text-foreground/80 text-sm font-medium mb-3">
-          {achievement.subtitle}
-        </p>
-
-        {/* Description */}
-        <p className="text-foreground/70 text-xs sm:text-sm mb-4 line-clamp-2">
-          {achievement.description}
-        </p>
-
-        {/* Metrics */}
+        <h3 className="text-white font-bold text-lg sm:text-xl leading-snug mb-1">{achievement.title}</h3>
+        <p className="text-white/85 text-sm font-medium mb-3">{achievement.subtitle}</p>
+        <p className="text-white/75 text-xs sm:text-sm mb-4 line-clamp-2">{achievement.description}</p>
         <div className="flex flex-wrap gap-2">
-          {achievement.metrics.map((metric, idx) => (
-            <span
-              key={idx}
-              className="text-xs px-2.5 py-1 bg-foreground/10 text-foreground/90 rounded-full"
-            >
-              {metric}
-            </span>
+          {achievement.metrics.map((m) => (
+            <span key={m} className="text-xs px-2.5 py-1 bg-black/30 text-white/90 rounded-full">{m}</span>
           ))}
         </div>
       </div>
-
-      {/* Subtle hover overlay */}
-      <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors duration-300" />
     </motion.div>
   );
 };

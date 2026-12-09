@@ -1,110 +1,74 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Briefcase, Code, Users, Sparkles } from 'lucide-react';
 import usePortfolioStore from '@/store/portfolioStore';
-import { profiles } from '@/data/portfolioData';
+import { roles, personalInfo } from '@/data/portfolioData';
+import { Icon } from '@/components/common/Icon';
 
-const iconMap = {
-  Briefcase: Briefcase,
-  Code: Code,
-  Users: Users,
-  Sparkles: Sparkles
-};
-
-export const ProfileSelector = ({ onSelectProfile }) => {
-  const setSelectedProfile = usePortfolioStore((state) => state.setSelectedProfile);
-
-  const handleProfileSelect = (profile) => {
-    setSelectedProfile(profile);
-    if (onSelectProfile) {
-      onSelectProfile(profile);
-    }
-  };
+export const ProfileSelector = () => {
+  const setRole = usePortfolioStore((s) => s.setRole);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 sm:px-8">
-      {/* Background gradient */}
-      <div className="fixed inset-0 bg-gradient-radial from-neutral-900 via-background to-background opacity-50" />
-      
-      {/* Content */}
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 sm:px-8 py-16">
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(0_0%_12%)_0%,_hsl(0_0%_0%)_70%)]" aria-hidden="true" />
+
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative z-10 text-center mb-12"
+        className="relative z-10 text-center mb-10 sm:mb-12"
       >
-        <h1 className="text-4xl sm:text-5xl font-medium text-foreground tracking-wide">
-          Who&apos;s Watching?
-        </h1>
+        <p className="text-netflix-red font-display text-2xl sm:text-3xl tracking-[0.2em] mb-6">MANASWIN</p>
+        <h1 className="text-3xl sm:text-5xl font-medium text-foreground tracking-wide">Who&apos;s watching?</h1>
+        <p className="mt-3 text-sm sm:text-base text-muted-foreground">
+          Pick a profile and the portfolio rearranges itself for you.
+        </p>
       </motion.div>
 
-      {/* Profile Grid */}
-      <motion.div 
+      <motion.ul
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="relative z-10 flex flex-wrap justify-center gap-6 sm:gap-8 max-w-4xl"
+        transition={{ duration: 0.5, delay: 0.15 }}
+        className="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-5 sm:gap-8 max-w-4xl"
       >
-        {profiles.map((profile, index) => {
-          const IconComponent = iconMap[profile.icon];
-          
-          return (
+        {roles.map((role, index) => (
+          <li key={role.id}>
             <motion.button
-              key={profile.id}
-              initial={{ opacity: 0, scale: 0.8 }}
+              type="button"
+              data-testid={`profile-${role.id}`}
+              initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 * index }}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleProfileSelect(profile)}
-              className="group flex flex-col items-center gap-3 focus:outline-none"
+              transition={{ duration: 0.3, delay: 0.08 * index }}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setRole(role.id)}
+              className="group flex flex-col items-center gap-3 rounded-lg focus:outline-none"
             >
-              {/* Profile Avatar */}
-              <div 
-                className={`relative w-32 h-32 sm:w-44 sm:h-44 rounded-lg bg-gradient-to-br ${profile.bgClass} 
-                  flex items-center justify-center overflow-hidden
-                  transition-all duration-300 ease-out
-                  group-hover:ring-4 group-hover:ring-foreground
-                  group-focus-visible:ring-4 group-focus-visible:ring-foreground`}
+              <span
+                className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-lg bg-gradient-to-br ${role.bgClass}
+                  flex items-center justify-center overflow-hidden transition-all duration-300
+                  group-hover:ring-4 group-hover:ring-foreground group-focus-visible:ring-4 group-focus-visible:ring-foreground`}
               >
-                <IconComponent 
-                  className="w-16 h-16 sm:w-20 sm:h-20 text-white/90" 
-                  strokeWidth={1.5}
-                />
-                
-                {/* Hover overlay */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-              </div>
-
-              {/* Profile Name */}
-              <span className="text-muted-foreground text-sm sm:text-base font-medium group-hover:text-foreground transition-colors duration-300">
-                {profile.name}
+                <Icon name={role.icon} className="w-14 h-14 sm:w-16 sm:h-16 text-white/90" strokeWidth={1.5} />
               </span>
-
-              {/* Description - shows on hover */}
-              <motion.span 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="text-xs text-muted-foreground/70 max-w-[150px] text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              >
-                {profile.description}
-              </motion.span>
+              <span className="text-foreground/80 text-sm sm:text-base font-medium group-hover:text-foreground transition-colors">
+                {role.name}
+              </span>
+              <span className="text-xs text-muted-foreground max-w-[160px] text-center leading-snug">
+                {role.description}
+              </span>
             </motion.button>
-          );
-        })}
-      </motion.div>
+          </li>
+        ))}
+      </motion.ul>
 
-      {/* Manage Profiles Button */}
-      <motion.button
+      <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.6 }}
-        className="relative z-10 mt-16 px-6 py-2 border border-muted-foreground/30 text-muted-foreground
-          hover:border-foreground hover:text-foreground
-          transition-all duration-300 rounded text-sm tracking-wide"
+        transition={{ delay: 0.6 }}
+        className="relative z-10 mt-12 text-xs text-muted-foreground text-center"
       >
-        Manage Profiles
-      </motion.button>
+        {personalInfo.headline} · {personalInfo.location}
+      </motion.p>
     </div>
   );
 };
