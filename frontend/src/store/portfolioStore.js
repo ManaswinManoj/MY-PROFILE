@@ -1,43 +1,44 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
-const usePortfolioStore = create((set) => ({
-  // Selected profile from "Who's Watching?" screen
-  selectedProfile: null,
-  setSelectedProfile: (profile) => set({ selectedProfile: profile }),
-  
-  // My List - saved items
-  myList: [],
-  addToMyList: (item) => set((state) => ({
-    myList: state.myList.some(i => i.id === item.id) 
-      ? state.myList 
-      : [...state.myList, item]
-  })),
-  removeFromMyList: (itemId) => set((state) => ({
-    myList: state.myList.filter(i => i.id !== itemId)
-  })),
-  isInMyList: (itemId) => false, // This will be computed in components
-  
-  // Search state
-  isSearchOpen: false,
-  setSearchOpen: (isOpen) => set({ isSearchOpen: isOpen }),
-  searchQuery: '',
-  setSearchQuery: (query) => set({ searchQuery: query }),
-  
-  // Active nav item
-  activeNav: 'home',
-  setActiveNav: (navId) => set({ activeNav: navId }),
-  
-  // Modal state
-  selectedProject: null,
-  setSelectedProject: (project) => set({ selectedProject: project }),
-  
-  // Profile menu open state
-  isProfileMenuOpen: false,
-  setProfileMenuOpen: (isOpen) => set({ isProfileMenuOpen: isOpen }),
-  
-  // Loading state
-  isLoading: false,
-  setLoading: (isLoading) => set({ isLoading })
-}));
+// Storage that never throws (private mode, blocked storage, etc.).
+const safeStorage = {
+  getItem: (k) => { try { return window.localStorage.getItem(k); } catch { return null; } },
+  setItem: (k, v) => { try { window.localStorage.setItem(k, v); } catch { /* ignore */ } },
+  removeItem: (k) => { try { window.localStorage.removeItem(k); } catch { /* ignore */ } }
+};
+
+const usePortfolioStore = create(
+  persist(
+    (set) => ({
+      // Which "Who's watching?" profile is active: recruiter | pm | engineer | explorer
+      role: null,
+      setRole: (role) => set({ role }),
+      clearRole: () => set({ role: null }),
+
+      // "My List": saved by the visitor, kept between visits
+      myList: [],
+      toggleMyList: (item) => set((state) => ({
+        myList: state.myList.some((i) => i.id === item.id)
+          ? state.myList.filter((i) => i.id !== item.id)
+          : [...state.myList, item]
+      })),
+
+      // Detail pop-up (experience / project / award)
+      detail: null,
+      openDetail: (detail) => set({ detail }),
+      closeDetail: () => set({ detail: null }),
+
+      // Active nav item
+      activeNav: 'home',
+      setActiveNav: (activeNav) => set({ activeNav })
+    }),
+    {
+      name: 'manaswin-portfolio',
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (s) => ({ role: s.role, myList: s.myList })
+    }
+  )
+);
 
 export default usePortfolioStore;
